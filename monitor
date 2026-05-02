@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor Operativo — Tablero de Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2430;
+    --border2: #2a3045;
+    --text: #e8ecf4;
+    --muted: #5a6480;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --orange: #f97316;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* TICKER */
+.ticker-bar {
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+padding: 6px 0;
+overflow: hidden;
+position: sticky;
+top: 0;
+z-index: 100;
+}
+.ticker-inner {
+display: flex;
+gap: 60px;
+animation: ticker 30s linear infinite;
+white-space: nowrap;
+width: max-content;
+}
+.ticker-inner:hover { animation-play-state: paused; }
+@keyframes ticker {
+0% { transform: translateX(0); }
+100% { transform: translateX(-50%); }
+}
+.ticker-item {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 11px;
+color: var(–muted);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.ticker-item .dot { width: 6px; height: 6px; border-radius: 50%; }
+.ticker-item.ok .dot { background: var(–green); box-shadow: 0 0 6px var(–green); }
+.ticker-item.warn .dot { background: var(–yellow); box-shadow: 0 0 6px var(–yellow); }
+.ticker-item.alert .dot { background: var(–red); box-shadow: 0 0 6px var(–red); animation: pulse 1s infinite; }
+
+@keyframes pulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.3; }
+}
+
+/* HEADER */
+.header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 20px 32px;
+border-bottom: 1px solid var(–border);
+background: var(–surface);
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.logo {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 28px;
+letter-spacing: 3px;
+background: linear-gradient(135deg, var(–accent), var(–cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+.logo-sub {
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 2px;
+text-transform: uppercase;
+font-family: ‘JetBrains Mono’, monospace;
+}
+.header-right { display: flex; align-items: center; gap: 16px; }
+.clock {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 22px;
+color: var(–accent);
+letter-spacing: 2px;
+}
+.date-str {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 11px;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+.btn {
+padding: 8px 18px;
+border-radius: 6px;
+border: 1px solid var(–border2);
+background: var(–surface2);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.2s;
+display: flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(–border2); border-color: var(–accent); color: var(–accent); }
+.btn.primary { background: var(–accent); border-color: var(–accent); color: #fff; }
+.btn.primary:hover { background: #2563eb; }
+.btn.danger { background: transparent; border-color: var(–red); color: var(–red); }
+
+/* URGENCY BAR */
+.urgency-bar {
+margin: 20px 32px;
+background: linear-gradient(135deg, #1a0a0a, #200f0f);
+border: 1px solid #3d1515;
+border-left: 4px solid var(–red);
+border-radius: 8px;
+padding: 14px 20px;
+display: flex;
+align-items: center;
+gap: 14px;
+cursor: pointer;
+}
+.urgency-bar:hover { border-color: var(–red); background: #1f0c0c; }
+.urgency-icon { font-size: 20px; animation: pulse 1.5s infinite; }
+.urgency-label {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 14px;
+letter-spacing: 2px;
+color: var(–red);
+}
+.urgency-text { font-size: 14px; color: #fca5a5; flex: 1; }
+.urgency-empty { color: var(–muted); font-size: 13px; font-style: italic; }
+
+/* MAIN GRID */
+.main {
+padding: 0 32px 40px;
+}
+
+.section-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 13px;
+letter-spacing: 3px;
+color: var(–muted);
+text-transform: uppercase;
+margin: 24px 0 12px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.section-title::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: var(–border);
+}
+
+.cards-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+gap: 14px;
+}
+
+.card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+padding: 18px;
+position: relative;
+overflow: hidden;
+transition: transform 0.2s, border-color 0.2s;
+}
+.card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: var(–card-accent, var(–accent));
+}
+.card:hover { transform: translateY(-2px); border-color: var(–border2); }
+
+.card-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 12px;
+}
+.card-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 18px;
+letter-spacing: 1.5px;
+color: var(–text);
+}
+.card-icon { font-size: 22px; }
+
+.status-badge {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 3px 10px;
+border-radius: 100px;
+font-size: 11px;
+font-weight: 600;
+letter-spacing: 0.5px;
+font-family: ‘JetBrains Mono’, monospace;
+text-transform: uppercase;
+}
+.badge-green { background: rgba(34,197,94,0.12); color: var(–green); border: 1px solid rgba(34,197,94,0.25); }
+.badge-yellow { background: rgba(234,179,8,0.12); color: var(–yellow); border: 1px solid rgba(234,179,8,0.25); }
+.badge-red { background: rgba(239,68,68,0.12); color: var(–red); border: 1px solid rgba(239,68,68,0.25); }
+.badge-orange { background: rgba(249,115,22,0.12); color: var(–orange); border: 1px solid rgba(249,115,22,0.25); }
+.badge-blue { background: rgba(59,130,246,0.12); color: var(–accent); border: 1px solid rgba(59,130,246,0.25); }
+.badge-gray { background: rgba(90,100,128,0.15); color: var(–muted); border: 1px solid var(–border); }
+
+.card-body { font-size: 13px; color: #8a96b0; line-height: 1.6; }
+.card-body strong { color: var(–text); font-weight: 500; }
+
+.card-updated {
+margin-top: 10px;
+font-size: 10px;
+color: var(–muted);
+font-family: ‘JetBrains Mono’, monospace;
+}
+
+/* PRODUCTION LINES */
+.prod-lines { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+.prod-line {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 7px 10px;
+background: var(–surface2);
+border-radius: 6px;
+border: 1px solid var(–border);
+transition: background 0.2s;
+}
+.prod-line:hover { background: #1e2430; }
+.prod-line-name { font-size: 12px; font-weight: 500; color: var(–text); display: flex; align-items: center; gap: 7px; }
+.line-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.line-dot.on { background: var(–green); box-shadow: 0 0 8px var(–green); }
+.line-dot.off { background: var(–red); box-shadow: 0 0 8px var(–red); }
+.line-dot.maint { background: var(–yellow); box-shadow: 0 0 8px var(–yellow); }
+
+/* MODAL */
+.modal-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.7);
+backdrop-filter: blur(4px);
+z-index: 1000;
+align-items: center;
+justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+background: var(–surface);
+border: 1px solid var(–border2);
+border-radius: 14px;
+padding: 28px;
+width: 480px;
+max-width: 95vw;
+max-height: 85vh;
+overflow-y: auto;
+position: relative;
+}
+.modal-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 22px;
+letter-spacing: 2px;
+margin-bottom: 20px;
+color: var(–text);
+}
+.modal-close {
+position: absolute;
+top: 16px; right: 16px;
+background: transparent;
+border: none;
+color: var(–muted);
+font-size: 20px;
+cursor: pointer;
+line-height: 1;
+}
+.modal-close:hover { color: var(–text); }
+
+.field { margin-bottom: 16px; }
+.field label {
+display: block;
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 1px;
+text-transform: uppercase;
+margin-bottom: 6px;
+font-family: ‘JetBrains Mono’, monospace;
+}
+.field input, .field textarea, .field select {
+width: 100%;
+background: var(–surface2);
+border: 1px solid var(–border2);
+border-radius: 6px;
+padding: 9px 12px;
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+outline: none;
+transition: border-color 0.2s;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+border-color: var(–accent);
+}
+.field textarea { resize: vertical; min-height: 70px; }
+.field select option { background: #1a1e28; }
+
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* TOGGLE */
+.toggle-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 0;
+border-bottom: 1px solid var(–border);
+font-size: 13px;
+color: var(–text);
+}
+.toggle {
+width: 38px; height: 20px;
+background: var(–border2);
+border-radius: 100px;
+position: relative;
+cursor: pointer;
+transition: background 0.2s;
+border: none;
+flex-shrink: 0;
+}
+.toggle.on { background: var(–green); }
+.toggle.maint { background: var(–yellow); }
+.toggle::after {
+content: ‘’;
+position: absolute;
+top: 3px; left: 3px;
+width: 14px; height: 14px;
+background: #fff;
+border-radius: 50%;
+transition: transform 0.2s;
+}
+.toggle.on::after, .toggle.maint::after { transform: translateX(18px); }
+
+/* AUTH */
+.auth-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.85);
+backdrop-filter: blur(6px);
+z-index: 2000;
+align-items: center;
+justify-content: center;
+}
+.auth-overlay.active { display: flex; }
+.auth-box {
+background: var(–surface);
+border: 1px solid var(–border2);
+border-radius: 16px;
+padding: 36px;
+width: 340px;
+text-align: center;
+}
+.auth-icon { font-size: 40px; margin-bottom: 14px; }
+.auth-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 24px;
+letter-spacing: 3px;
+margin-bottom: 6px;
+color: var(–text);
+}
+.auth-sub { font-size: 12px; color: var(–muted); margin-bottom: 22px; }
+.auth-error { color: var(–red); font-size: 12px; margin-top: 10px; display: none; }
+
+/* FLOATING EDIT BUTTON */
+.fab {
+position: fixed;
+bottom: 28px;
+right: 28px;
+width: 54px; height: 54px;
+background: var(–accent);
+border: none;
+border-radius: 50%;
+color: #fff;
+font-size: 22px;
+cursor: pointer;
+box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+transition: all 0.2s;
+z-index: 500;
+display: flex; align-items: center; justify-content: center;
+}
+.fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(59,130,246,0.5); }
+.fab.editing { background: var(–green); box-shadow: 0 4px 20px rgba(34,197,94,0.4); }
+
+/* WEEK SUMMARY */
+.week-bar {
+display: grid;
+grid-template-columns: repeat(7, 1fr);
+gap: 6px;
+margin-bottom: 16px;
+}
+.day-chip {
+text-align: center;
+padding: 8px 4px;
+border-radius: 6px;
+background: var(–surface2);
+border: 1px solid var(–border);
+cursor: pointer;
+transition: all 0.2s;
+}
+.day-chip.active {
+background: rgba(59,130,246,0.15);
+border-color: var(–accent);
+}
+.day-chip .day-name { font-size: 9px; color: var(–muted); text-transform: uppercase; letter-spacing: 1px; font-family: ‘JetBrains Mono’, monospace; }
+.day-chip .day-num { font-family: ‘Bebas Neue’, sans-serif; font-size: 20px; color: var(–text); line-height: 1.2; }
+.day-chip .day-dot { width: 5px; height: 5px; border-radius: 50%; margin: 3px auto 0; }
+
+/* AMOUNT */
+.amount-display {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 22px;
+font-weight: 600;
+color: var(–text);
+}
+.amount-label { font-size: 11px; color: var(–muted); margin-top: 2px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.stat-box {
+background: var(–surface2);
+border-radius: 8px;
+padding: 12px;
+border: 1px solid var(–border);
+}
+.stat-val {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 18px;
+font-weight: 600;
+}
+.stat-lbl { font-size: 10px; color: var(–muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* NOTIFY STRIP */
+.notify-strip {
+background: rgba(234,179,8,0.08);
+border: 1px solid rgba(234,179,8,0.2);
+border-radius: 8px;
+padding: 10px 14px;
+font-size: 12px;
+color: #fde68a;
+margin-top: 10px;
+display: flex;
+align-items: flex-start;
+gap: 8px;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(–bg); }
+::-webkit-scrollbar-thumb { background: var(–border2); border-radius: 10px; }
+
+/* EDIT HIGHLIGHT */
+.card.edit-mode {
+border-color: var(–accent) !important;
+cursor: pointer;
+}
+.card.edit-mode::after {
+content: ‘✏️ EDITAR’;
+position: absolute;
+top: 8px; right: 8px;
+font-size: 9px;
+letter-spacing: 1px;
+color: var(–accent);
+font-family: ‘JetBrains Mono’, monospace;
+}
+
+.sep { height: 1px; background: var(–border); margin: 8px 0; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pill {
+padding: 3px 10px;
+border-radius: 100px;
+font-size: 11px;
+background: var(–surface2);
+border: 1px solid var(–border2);
+color: var(–muted);
+}
+</style>
+
+</head>
+<body>
+
+<!-- AUTH -->
+
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <div class="auth-icon">🔐</div>
+    <div class="auth-title">ACCESO EDITOR</div>
+    <div class="auth-sub">Ingresa tu contraseña para editar el tablero</div>
+    <div class="field">
+      <input type="password" id="authInput" placeholder="Contraseña..." onkeydown="if(event.key==='Enter') checkAuth()">
+    </div>
+    <button class="btn primary" style="width:100%;justify-content:center" onclick="checkAuth()">Ingresar</button>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="closeAuth()">Cancelar</button>
+    <div class="auth-error" id="authError">Contraseña incorrecta</div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modalTitle">EDITAR TARJETA</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn primary" onclick="saveCard()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- URGENCY MODAL -->
+
+<div class="modal-overlay" id="urgencyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('urgencyModal').classList.remove('active')">✕</button>
+    <div class="modal-title">🚨 PRIORIDAD MÁXIMA</div>
+    <div class="field">
+      <label>Descripción del problema urgente</label>
+      <textarea id="urgencyInput" placeholder="Describe el problema o situación urgente..."></textarea>
+    </div>
+    <div class="field">
+      <label>Área</label>
+      <select id="urgencyArea">
+        <option value="">— Sin área —</option>
+        <option>Producción</option>
+        <option>Compras</option>
+        <option>AVATTIA</option>
+        <option>ContPAQi</option>
+        <option>Cuentas por Cobrar</option>
+        <option>Cuentas por Pagar</option>
+        <option>Pagos</option>
+        <option>General</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn danger" onclick="clearUrgency()">🗑 Limpiar</button>
+      <button class="btn primary" onclick="saveUrgency()">🚨 Activar Alerta</button>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+
+<div class="ticker-bar">
+  <div class="ticker-inner" id="tickerInner"></div>
+</div>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="header-left">
+    <div>
+      <div class="logo">MONITOR OPERATIVO</div>
+      <div class="logo-sub">Panel de Control · Tiempo Real</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div>
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="date-str" id="dateStr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+  <!-- URGENCY BAR -->
+
+  <div class="urgency-bar" id="urgencyBar" onclick="openUrgencyModal()">
+    <span class="urgency-icon">🚨</span>
+    <span class="urgency-label">URGENTE</span>
+    <span class="urgency-text" id="urgencyText"><span class="urgency-empty">Sin alertas activas · Click para agregar</span></span>
+    <span style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace" id="urgencyArea2"></span>
+  </div>
+
+  <!-- WEEK BAR -->
+
+  <div class="section-title">Semana Actual</div>
+  <div class="week-bar" id="weekBar"></div>
+
+  <!-- PRODUCCIÓN -->
+
+  <div class="section-title">Producción</div>
+  <div class="cards-grid">
+    <div class="card" id="card-produccion" style="--card-accent: var(--green); grid-column: span 2;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Líneas de Producción</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace">5 líneas · Actualización en tiempo real</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="status-badge" id="prod-summary-badge">Cargando...</span>
+          <span class="card-icon">🏭</span>
+        </div>
+      </div>
+      <div class="prod-lines" id="prodLines"></div>
+      <div class="sep"></div>
+      <div class="card-body" id="prod-notes" style="font-size:12px;color:var(--muted)">Sin notas adicionales.</div>
+      <div class="card-updated" id="prod-updated"></div>
+    </div>
+  </div>
+
+  <!-- OPERACIONES -->
+
+  <div class="section-title">Operaciones & Finanzas</div>
+  <div class="cards-grid" id="opsCards"></div>
+
+  <!-- IMPLEMENTACIONES -->
+
+  <div class="section-title">Implementaciones Tecnológicas</div>
+  <div class="cards-grid" id="implCards"></div>
+
+</div>
+
+<!-- FAB -->
+
+<button class="fab" id="fab" title="Editar tablero" onclick="toggleEditMode()">✏️</button>
+
+<script>
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+const PASS = "Admin2024"; // CAMBIA ESTA CONTRASEÑA
+let editing = false;
+let currentCard = null;
+
+const defaultState = {
+  urgency: { text: "", area: "" },
+  lines: [
+    { id: "cortadora1", name: "Cortadora 1", status: "on" },
+    { id: "cortadora2", name: "Cortadora 2", status: "on" },
+    { id: "cortadora3", name: "Cortadora 3", status: "off" },
+    { id: "cortadora4", name: "Cortadora 4", status: "on" },
+    { id: "cortadora5", name: "Cortadora 5", status: "on" },
+    { id: "tubos", name: "Tubos de Cartón", status: "on" },
+    { id: "hojeadora", name: "Hojeadora", status: "maint" },
+    { id: "esquineros", name: "Esquineros", status: "on" },
+    { id: "cubetas", name: "Cubetas", status: "on" },
+    { id: "tapas", name: "Tapas de Plástico", status: "off" },
+  ],
+  prodNotes: "",
+  prodUpdated: "",
+  ops: [
+    {
+      id: "compras", title: "Compras", icon: "🛒",
+      accent: "var(--cyan)",
+      status: "ok", statusLabel: "Al día",
+      body: "Sin pedidos urgentes pendientes.",
+      detail: "", updated: ""
+    },
+    {
+      id: "cxc", title: "Cuentas por Cobrar", icon: "💰",
+      accent: "var(--green)",
+      status: "warn", statusLabel: "Seguimiento",
+      body: "3 facturas próximas a vencer.",
+      detail: "", updated: ""
+    },
+    {
+      id: "cxp", title: "Cuentas por Pagar", icon: "📤",
+      accent: "var(--orange)",
+      status: "ok", statusLabel: "Al día",
+      body: "Pagos del mes al corriente.",
+      detail: "", updated: ""
+    },
+    {
+      id: "pagos", title: "Pagos de la Semana", icon: "💳",
+      accent: "var(--purple)",
+      status: "ok", statusLabel: "Procesado",
+      body: "Nómina procesada. Proveedores pagados.",
+      detail: "", updated: ""
+    },
+  ],
+  impl: [
+    {
+      id: "avattia", title: "Implementación AVATTIA", icon: "🤖",
+      accent: "var(--accent)",
+      status: "progress", statusLabel: "En Proceso",
+      body: "Módulo de inventarios al 65%. Próxima reunión: viernes.",
+      detail: "", updated: ""
+    },
+    {
+      id: "contpaqi", title: "Implementación ContPAQi", icon: "📊",
+      accent: "var(--purple)",
+      status: "progress", statusLabel: "En Proceso",
+      body: "Migración de catálogos completada. Pruebas en curso.",
+      detail: "", updated: ""
+    },
+  ],
+};
+
+let state = JSON.parse(localStorage.getItem('monitor_state') || 'null') || JSON.parse(JSON.stringify(defaultState));
+
+function save() { localStorage.setItem('monitor_state', JSON.stringify(state)); }
+
+// ============================================================
+// RELOJ
+// ============================================================
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('es-MX', {hour12: false});
+  const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  document.getElementById('dateStr').textContent =
+    `${dias[now.getDay()]} ${now.getDate()} ${meses[now.getMonth()]} ${now.getFullYear()}`;
+}
+setInterval(tick, 1000); tick();
+
+// ============================================================
+// SEMANA
+// ============================================================
+function buildWeekBar() {
+  const bar = document.getElementById('weekBar');
+  bar.innerHTML = '';
+  const now = new Date();
+  const days = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  // Get Monday of current week
+  const mon = new Date(now);
+  const dow = mon.getDay() === 0 ? 6 : mon.getDay() - 1;
+  mon.setDate(mon.getDate() - dow);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    const isToday = d.toDateString() === now.toDateString();
+    const chip = document.createElement('div');
+    chip.className = 'day-chip' + (isToday ? ' active' : '');
+    chip.innerHTML = `
+      <div class="day-name">${days[i]}</div>
+      <div class="day-num">${d.getDate()}</div>
+      <div class="day-dot" style="background:${isToday ? 'var(--accent)' : 'transparent'}"></div>
+    `;
+    bar.appendChild(chip);
+  }
+}
+buildWeekBar();
+
+// ============================================================
+// TICKER
+// ============================================================
+function buildTicker() {
+  const items = [
+    ...state.lines.map(l => ({
+      label: l.name,
+      status: l.status === 'on' ? 'ok' : l.status === 'maint' ? 'warn' : 'alert'
+    })),
+    { label: state.ops.find(o=>o.id==='cxc')?.title || 'CxC', status: state.ops.find(o=>o.id==='cxc')?.status === 'alert' ? 'alert' : 'ok' },
+    { label: 'AVATTIA', status: 'warn' },
+  ];
+  const html = [...items, ...items].map(i =>
+    `<span class="ticker-item ${i.status}"><span class="dot"></span>${i.label}</span>`
+  ).join('');
+  document.getElementById('tickerInner').innerHTML = html;
+}
+
+// ============================================================
+// LÍNEAS DE PRODUCCIÓN
+// ============================================================
+function statusLabel(s) {
+  return s === 'on' ? 'Corriendo' : s === 'maint' ? 'Mantenimiento' : 'Detenida';
+}
+function statusClass(s) {
+  return s === 'on' ? 'badge-green' : s === 'maint' ? 'badge-yellow' : 'badge-red';
+}
+
+function renderLines() {
+  const container = document.getElementById('prodLines');
+  const on = state.lines.filter(l => l.status === 'on').length;
+  const total = state.lines.length;
+
+  const summaryBadge = document.getElementById('prod-summary-badge');
+  summaryBadge.textContent = `${on}/${total} Activas`;
+  summaryBadge.className = 'status-badge ' + (on === total ? 'badge-green' : on > total/2 ? 'badge-yellow' : 'badge-red');
+
+  container.innerHTML = state.lines.map(l => `
+    <div class="prod-line">
+      <div class="prod-line-name">
+        <span class="line-dot ${l.status}"></span>
+        ${l.name}
+      </div>
+      <span class="status-badge ${statusClass(l.status)}">${statusLabel(l.status)}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('prod-notes').textContent = state.prodNotes || 'Sin notas adicionales.';
+  if (state.prodUpdated) {
+    document.getElementById('prod-updated').textContent = '↻ ' + state.prodUpdated;
+  }
+}
+
+// ============================================================
+// CARDS
+// ============================================================
+const statusMap = {
+  ok: ['badge-green', '✓ OK'],
+  warn: ['badge-yellow', '⚠ Atención'],
+  alert: ['badge-red', '🚨 Urgente'],
+  progress: ['badge-blue', '⟳ En Proceso'],
+  paused: ['badge-gray', '⏸ Pausado'],
+  done: ['badge-green', '✓ Completado'],
+};
+
+function renderCard(c) {
+  const [badgeClass, badgeLabel] = statusMap[c.status] || ['badge-gray', c.statusLabel];
+  return `
+    <div class="card ${editing ? 'edit-mode' : ''}" id="card-${c.id}" style="--card-accent:${c.accent}" onclick="${editing ? `openCardModal('${c.id}')` : ''}">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${c.title}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="status-badge ${badgeClass}">${badgeLabel}</span>
+          <span class="card-icon">${c.icon}</span>
+        </div>
+      </div>
+      <div class="card-body">${c.body}</div>
+      ${c.detail ? `<div class="notify-strip">📌 ${c.detail}</div>` : ''}
+      ${c.updated ? `<div class="card-updated">↻ ${c.updated}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderCards() {
+  document.getElementById('opsCards').innerHTML = state.ops.map(renderCard).join('');
+  document.getElementById('implCards').innerHTML = state.impl.map(renderCard).join('');
+  // Production card click
+  const pc = document.getElementById('card-produccion');
+  if (editing) {
+    pc.classList.add('edit-mode');
+    pc.onclick = () => openProdModal();
+  } else {
+    pc.classList.remove('edit-mode');
+    pc.onclick = null;
+  }
+}
+
+// ============================================================
+// URGENCY
+// ============================================================
+function renderUrgency() {
+  const ut = document.getElementById('urgencyText');
+  const ua = document.getElementById('urgencyArea2');
+  if (state.urgency.text) {
+    ut.innerHTML = `<strong style="color:#fca5a5">${state.urgency.text}</strong>`;
+    ua.textContent = state.urgency.area;
+    document.getElementById('urgencyBar').style.borderLeftColor = 'var(--red)';
+  } else {
+    ut.innerHTML = '<span class="urgency-empty">Sin alertas activas · Click para agregar</span>';
+    ua.textContent = '';
+    document.getElementById('urgencyBar').style.borderLeftColor = '#3d1515';
+  }
+}
+
+function openUrgencyModal() {
+  if (!editing) return;
+  document.getElementById('urgencyInput').value = state.urgency.text;
+  document.getElementById('urgencyArea').value = state.urgency.area;
+  document.getElementById('urgencyModal').classList.add('active');
+}
+
+function saveUrgency() {
+  state.urgency.text = document.getElementById('urgencyInput').value.trim();
+  state.urgency.area = document.getElementById('urgencyArea').value;
+  save(); renderUrgency(); buildTicker();
+  document.getElementById('urgencyModal').classList.remove('active');
+}
+
+function clearUrgency() {
+  state.urgency = { text: '', area: '' };
+  save(); renderUrgency(); buildTicker();
+  document.getElementById('urgencyModal').classList.remove('active');
+}
+
+// ============================================================
+// MODAL PRODUCCIÓN
+// ============================================================
+function openProdModal() {
+  currentCard = 'produccion';
+  document.getElementById('modalTitle').textContent = '🏭 EDITAR PRODUCCIÓN';
+  const linesHTML = state.lines.map(l => `
+    <div class="toggle-row">
+      <span>${l.name}</span>
+      <select data-line="${l.id}" style="background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:4px 8px;color:var(--text);font-size:12px;outline:none">
+        <option value="on" ${l.status==='on'?'selected':''}>✅ Corriendo</option>
+        <option value="maint" ${l.status==='maint'?'selected':''}>⚠️ Mantenimiento</option>
+        <option value="off" ${l.status==='off'?'selected':''}>🔴 Detenida</option>
+      </select>
+    </div>
+  `).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-family:'JetBrains Mono',monospace">Estado de Líneas</div>
+      ${linesHTML}
+    </div>
+    <div class="field">
+      <label>Notas de producción</label>
+      <textarea id="prodNotesInput">${state.prodNotes}</textarea>
+
+```
+</div>
+```
+
+`;
+document.getElementById(‘editModal’).classList.add(‘active’);
+}
+
+// ============================================================
+// MODAL TARJETA
+// ============================================================
+function openCardModal(id) {
+const all = […state.ops, …state.impl];
+const card = all.find(c => c.id === id);
+if (!card) return;
+currentCard = id;
+document.getElementById(‘modalTitle’).textContent = `${card.icon} EDITAR · ${card.title.toUpperCase()}`;
+document.getElementById(‘modalBody’).innerHTML = `<div class="field"> <label>Estado</label> <select id="edit-status"> <option value="ok" ${card.status==='ok'?'selected':''}>✅ OK / Al día</option> <option value="warn" ${card.status==='warn'?'selected':''}>⚠️ Atención / Seguimiento</option> <option value="alert" ${card.status==='alert'?'selected':''}>🚨 Urgente / Alerta</option> <option value="progress" ${card.status==='progress'?'selected':''}>⟳ En Proceso</option> <option value="paused" ${card.status==='paused'?'selected':''}>⏸ Pausado</option> <option value="done" ${card.status==='done'?'selected':''}>✓ Completado</option> </select> </div> <div class="field"> <label>Resumen / Estado</label> <textarea id="edit-body">${card.body}</textarea> </div> <div class="field"> <label>Nota destacada (opcional)</label> <input type="text" id="edit-detail" value="${card.detail}" placeholder="Ej: Reunión pendiente el viernes..."> </div> <div class="field"> <label>Última actualización</label> <input type="text" id="edit-updated" value="${card.updated}" placeholder="Ej: Hoy 14:30 · Responsable"> </div>`;
+document.getElementById(‘editModal’).classList.add(‘active’);
+}
+
+// ============================================================
+// GUARDAR MODAL
+// ============================================================
+function saveCard() {
+if (currentCard === ‘produccion’) {
+document.querySelectorAll(’[data-line]’).forEach(sel => {
+const line = state.lines.find(l => l.id === sel.dataset.line);
+if (line) line.status = sel.value;
+});
+state.prodNotes = document.getElementById(‘prodNotesInput’).value;
+state.prodUpdated = new Date().toLocaleString(‘es-MX’, {hour12:false, dateStyle:‘short’, timeStyle:‘short’});
+} else {
+const all = […state.ops, …state.impl];
+const card = all.find(c => c.id === currentCard);
+if (card) {
+card.status = document.getElementById(‘edit-status’).value;
+card.body = document.getElementById(‘edit-body’).value;
+card.detail = document.getElementById(‘edit-detail’).value;
+card.updated = document.getElementById(‘edit-updated’).value || new Date().toLocaleString(‘es-MX’, {hour12:false, dateStyle:‘short’, timeStyle:‘short’});
+}
+}
+save(); renderAll(); closeModal();
+}
+
+function closeModal() { document.getElementById(‘editModal’).classList.remove(‘active’); currentCard = null; }
+
+// ============================================================
+// AUTH
+// ============================================================
+function toggleEditMode() {
+if (editing) {
+editing = false;
+document.getElementById(‘fab’).textContent = ‘✏️’;
+document.getElementById(‘fab’).classList.remove(‘editing’);
+renderAll();
+} else {
+document.getElementById(‘authOverlay’).classList.add(‘active’);
+setTimeout(() => document.getElementById(‘authInput’).focus(), 100);
+}
+}
+
+function checkAuth() {
+const val = document.getElementById(‘authInput’).value;
+if (val === PASS) {
+editing = true;
+document.getElementById(‘fab’).textContent = ‘✅’;
+document.getElementById(‘fab’).classList.add(‘editing’);
+document.getElementById(‘authOverlay’).classList.remove(‘active’);
+document.getElementById(‘authInput’).value = ‘’;
+document.getElementById(‘authError’).style.display = ‘none’;
+renderAll();
+} else {
+document.getElementById(‘authError’).style.display = ‘block’;
+document.getElementById(‘authInput’).value = ‘’;
+document.getElementById(‘authInput’).focus();
+}
+}
+
+function closeAuth() {
+document.getElementById(‘authOverlay’).classList.remove(‘active’);
+document.getElementById(‘authInput’).value = ‘’;
+document.getElementById(‘authError’).style.display = ‘none’;
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+renderLines();
+renderCards();
+renderUrgency();
+buildTicker();
+}
+
+// Init
+renderAll();
+
+// Close modals on overlay click
+document.getElementById(‘editModal’).addEventListener(‘click’, e => {
+if (e.target === document.getElementById(‘editModal’)) closeModal();
+});
+document.getElementById(‘urgencyModal’).addEventListener(‘click’, e => {
+if (e.target === document.getElementById(‘urgencyModal’))
+document.getElementById(‘urgencyModal’).classList.remove(‘active’);
+});
+</script>
+
+</body>
+</html>
